@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SnackPack · Túi Ăn" />
+  <meta name="theme-color" content="#f7f5f0" />
+  <title>SnackPack · Túi Đồ Ăn</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%232e6f5e'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='56'>🍪</text></svg>" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & MOBILE-FIRST RESET (iPhone Safari & Offline Ready)
+       ========================================================================= */
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f0ede6;
+      --border: #e5e0d5;
+      --text: #1f2421;
+      --text-muted: #626b65;
+      --primary: #2b6a58;
+      --primary-soft: #e6f2ee;
+      --primary-text: #ffffff;
+      --accent: #d97736;
+      --accent-soft: #fdf1e6;
+      --warn-bg: #fff8e6;
+      --warn-border: #e7c268;
+      --warn-text: #7a5708;
+      --ok-bg: #e9f6ef;
+      --ok-border: #8fd1ae;
+      --ok-text: #1c5d3c;
+      --info-bg: #eef4fb;
+      --info-border: #b6d0ec;
+      --info-text: #224d7a;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 36, 33, 0.10);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-h: 66px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form controls */
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* =========================================================================
+       LAYOUT: HEADER, MAIN CONTENT, BOTTOM TAB BAR
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 239, 0.92);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: calc(10px + var(--safe-top));
+      padding-bottom: 10px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .pill-btn.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .app-main {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--tabbar-h) + var(--safe-bottom) + 22px);
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bottom Navigation */
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .tab-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: var(--tabbar-h);
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 44px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 2px;
+      position: relative;
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2;
+      fill: none;
+      stroke: currentColor;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24%;
+      right: 24%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--primary);
+    }
+
+    /* =========================================================================
+       CARDS, TYPOGRAPHY, BUTTONS, FORMS
+       ========================================================================= */
+    .screen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .screen-title {
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .cute-touch {
+      font-size: 22px;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .small {
+      font-size: 12px;
+    }
+
+    .mono-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stats-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .stat-box.primary {
+      background: var(--primary-soft);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .stat-box.primary .stat-value {
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: 8px 10px;
+      min-height: 44px;
+    }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 11px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .badge-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border: 1px solid var(--info-border);
+    }
+
+    .badge-muted {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Notices */
+    .notice {
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .notice-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .notice-ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .notice-info {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+    }
+
+    /* Form fields */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .input, select.input, textarea.input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .input.gentle-warn {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    textarea.input {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .stepper button {
+      width: 40px;
+      min-height: 44px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper input {
+      width: 52px;
+      min-height: 44px;
+      border: none;
+      text-align: center;
+      font-weight: 700;
+      background: transparent;
+      outline: none;
+      padding: 0 4px;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    /* Item & Log Rows */
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .stock-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+
+    .log-entry {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .log-entry:first-child {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .balance-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 24, 22, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px 12px calc(12px + var(--safe-bottom));
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 750;
+      margin: 0;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: calc(66px + var(--safe-top));
+      left: 14px;
+      right: 14px;
+      z-index: 80;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .toast {
+      max-width: 520px;
+      background: var(--text);
+      color: #ffffff;
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: auto;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.warn {
+      background: #6f4e07;
+      color: #fff9eb;
+    }
+
+    /* Hover enhancement only for pointer devices (prevents sticky hover on iOS) */
+    @media (hover: hover) {
+      .btn-primary:hover { opacity: 0.92; }
+      .btn-secondary:hover { background: var(--border); }
+      .pill-btn:hover { background: var(--surface-soft); }
+    }
+
+    @media (max-width: 420px) {
+      .stats-grid.three {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-title" id="headerTitle">SnackPack · Túi Đồ Ăn</div>
+        <div class="brand-sub mono-num" id="headerNow">...</div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn ok" id="headerSelfTestBtn" type="button" title="Self-Test">✓ 19k</button>
+        <button class="pill-btn" id="langToggleBtn" type="button">EN·VI</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" aria-live="polite">
+    <div class="toast" id="toastBox"></div>
+  </div>
+
+  <!-- Main Content Screens -->
+  <main class="app-main">
+    <!-- SCREEN 1: PACKET BUILDER & INVENTORY -->
+    <section class="screen active" id="screen-packets" aria-label="Packets and Inventory"></section>
+
+    <!-- SCREEN 2: SCHOOL DAYS & WEEKS -->
+    <section class="screen" id="screen-weeks" aria-label="School Days and Weeks"></section>
+
+    <!-- SCREEN 3: DAILY LOG & HISTORY -->
+    <section class="screen" id="screen-log" aria-label="Daily Log and History"></section>
+
+    <!-- SCREEN 4: SHOPPING LIST BY DATE -->
+    <section class="screen" id="screen-shop" aria-label="Shopping List"></section>
+
+    <!-- SCREEN 5: BACKUP, SELF-TEST & SETTINGS -->
+    <section class="screen" id="screen-more" aria-label="Settings and Self-Test"></section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="tab-bar" aria-label="Main Navigation">
+    <div class="tab-bar-inner" id="tabBarInner"></div>
+  </nav>
+
+  <!-- Reusable Bottom-Sheet Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <button class="close-btn" id="modalCloseBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         CONSTANTS & STORAGE KEYS
+         ======================================================================= */
+      const STORAGE_KEY = "snackpack_v1_state";
+      const DRAFT_ITEM_KEY = "snackpack_v1_draft_item";
+      const DRAFT_LOG_KEY = "snackpack_v1_draft_log";
+
+      const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const WEEKDAYS_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+      const WEEKDAYS_LONG_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const WEEKDAYS_LONG_VI = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+
+      /* =======================================================================
+         BILINGUAL HELPER
+         Supports: 'bi' (English · Tiếng Việt), 'en', 'vi'
+         ======================================================================= */
+      let uiLang = "bi";
+
+      function t(en, vi) {
+        if (uiLang === "en") return en;
+        if (uiLang === "vi") return vi;
+        if (!vi || en === vi) return en;
+        return en + " · " + vi;
+      }
+
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* =======================================================================
+         DATE & NUMBER UTILITIES (REAL LOCAL DATE/TIME)
+         ======================================================================= */
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function toISODate(d) {
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      }
+
+      function toTimeHM(d) {
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function parseISODate(iso) {
+        const parts = String(iso || "").split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function addDaysISO(iso, days) {
+        const d = parseISODate(iso);
+        d.setDate(d.getDate() + days);
+        return toISODate(d);
+      }
+
+      function diffDaysInclusive(fromISO, toISO) {
+        const a = parseISODate(fromISO);
+        const b = parseISODate(toISO);
+        const ms = b.getTime() - a.getTime();
+        return Math.round(ms / 86400000) + 1;
+      }
+
+      function formatVNDate(iso) {
+        const d = parseISODate(iso);
+        return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
+      }
+
+      function formatShortDate(iso) {
+        const d = parseISODate(iso);
+        return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1);
+      }
+
+      function formatWeekdayDate(iso) {
+        const d = parseISODate(iso);
+        const wd = uiLang === "vi"
+          ? WEEKDAYS_VI[d.getDay()]
+          : uiLang === "en"
+            ? WEEKDAYS_EN[d.getDay()]
+            : WEEKDAYS_EN[d.getDay()] + "/" + WEEKDAYS_VI[d.getDay()];
+        return wd + " " + formatVNDate(iso);
+      }
+
+      function formatTodayBanner(now) {
+        const wdEn = WEEKDAYS_LONG_EN[now.getDay()];
+        const wdVi = WEEKDAYS_LONG_VI[now.getDay()];
+        const dateStr = pad2(now.getDate()) + "/" + pad2(now.getMonth() + 1) + "/" + now.getFullYear();
+        const timeStr = toTimeHM(now);
+        if (uiLang === "en") return wdEn + ", " + dateStr + " · " + timeStr;
+        if (uiLang === "vi") return wdVi + ", " + dateStr + " · " + timeStr;
+        return wdEn + " (" + wdVi + "), " + dateStr + " · " + timeStr;
+      }
+
+      function getMondayOfCurrentWeekISO(todayISO) {
+        const d = parseISODate(todayISO);
+        const day = d.getDay(); // 0=Sun, 1=Mon
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return toISODate(d);
+      }
+
+      function fmtVND(amount) {
+        if (amount == null || isNaN(amount)) return "—";
+        const rounded = Math.round(amount);
+        return rounded.toLocaleString("vi-VN") + "đ";
+      }
+
+      function fmtUnitsAsPacks(units, unitsPerPack) {
+        const safeUnits = Math.round((units || 0) * 100) / 100;
+        if (!unitsPerPack || unitsPerPack <= 0) {
+          return safeUnits + " " + t("units", "cái");
+        }
+        const packs = Math.floor(safeUnits / unitsPerPack);
+        const rem = Math.round((safeUnits - packs * unitsPerPack) * 100) / 100;
+        const packLabel = t("pack", "gói");
+        const unitLabel = t("u", "cái");
+        return packs + " " + packLabel + " + " + rem + " " + unitLabel;
+      }
+
+      function uid(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      /* =======================================================================
+         DEFAULT DATA (PRELOADED 3 ITEMS & CURRENT DATE)
+         ======================================================================= */
+      function createPreloadedItems() {
+        return [
+          {
+            id: "item_cookies",
+            name: "Cookies · Bánh quy",
+            packPrice: 48000,
+            unitsPerPack: 24,
+            unitsPerPacket: 3
+          },
+          {
+            id: "item_jelly",
+            name: "Jelly · Thạch",
+            packPrice: 35000,
+            unitsPerPack: 20,
+            unitsPerPacket: 4
+          },
+          {
+            id: "item_wafers",
+            name: "Wafers · Bánh xốp",
+            packPrice: 54000,
+            unitsPerPack: 18,
+            unitsPerPacket: 2
+          }
+        ];
+      }
+
+      function buildWeeksForMonth(yearMonth, startDay) {
+        const parts = yearMonth.split("-").map(Number);
+        const year = parts[0];
+        const monthIndex = parts[1] - 1;
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        const clampedStart = Math.max(1, Math.min(daysInMonth, Number(startDay) || 1));
+
+        const weeks = [];
+        let cursor = new Date(year, monthIndex, clampedStart);
+        const monthEnd = new Date(year, monthIndex, daysInMonth);
+
+        while (cursor <= monthEnd) {
+          const fromISO = toISODate(cursor);
+          // End of this week is Sunday (day 0) or monthEnd, whichever comes first
+          const dow = cursor.getDay();
+          const daysToSunday = dow === 0 ? 0 : 7 - dow;
+          const endOfWeek = new Date(cursor);
+          endOfWeek.setDate(cursor.getDate() + daysToSunday);
+          if (endOfWeek > monthEnd) endOfWeek.setTime(monthEnd.getTime());
+
+          const toISO = toISODate(endOfWeek);
+          const length = diffDaysInclusive(fromISO, toISO);
+
+          weeks.push({
+            id: uid("wk"),
+            from: fromISO,
+            to: toISO,
+            daughterDays: Math.min(6, length),
+            sonDays: Math.min(5, length)
+          });
+
+          cursor = new Date(endOfWeek);
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        // Son gets 1 extra day in the last week of the month (default 6, capped to week length)
+        if (weeks.length > 0) {
+          const last = weeks[weeks.length - 1];
+          const len = diffDaysInclusive(last.from, last.to);
+          last.sonDays = Math.min(6, len);
+        }
+
+        return weeks;
+      }
+
+      function createDefaultState() {
+        const now = new Date();
+        const todayISO = toISODate(now);
+        const ym = now.getFullYear() + "-" + pad2(now.getMonth() + 1);
+        const startDay = now.getDate();
+
+        return {
+          version: 1,
+          lang: "bi",
+          items: createPreloadedItems(),
+          children: {
+            daughter: { name: "Daughter · Con gái", packetsPerDay: 1 },
+            son: { name: "Son · Con trai", packetsPerDay: 1 }
+          },
+          schedule: {
+            yearMonth: ym,
+            startDay: startDay,
+            weeks: buildWeeksForMonth(ym, startDay)
+          },
+          logs: [],
+          shop: {
+            targetDate: addDaysISO(todayISO, 7),
+            customPackets: null // null = auto from schedule
+          }
+        };
+      }
+
+      /* =======================================================================
+         STATE PERSISTENCE (localStorage)
+         ======================================================================= */
+      let state = loadState();
+      uiLang = state.lang || "bi";
+      let activeTab = "packets";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items)) return createDefaultState();
+          // Ensure all required sub-objects exist
+          const def = createDefaultState();
+          return {
+            version: 1,
+            lang: parsed.lang || "bi",
+            items: parsed.items,
+            children: {
+              daughter: {
+                name: (parsed.children && parsed.children.daughter && parsed.children.daughter.name) || def.children.daughter.name,
+                packetsPerDay: Number((parsed.children && parsed.children.daughter && parsed.children.daughter.packetsPerDay) ?? 1)
+              },
+              son: {
+                name: (parsed.children && parsed.children.son && parsed.children.son.name) || def.children.son.name,
+                packetsPerDay: Number((parsed.children && parsed.children.son && parsed.children.son.packetsPerDay) ?? 1)
+              }
+            },
+            schedule: parsed.schedule && Array.isArray(parsed.schedule.weeks) ? parsed.schedule : def.schedule,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            shop: parsed.shop && parsed.shop.targetDate ? parsed.shop : def.shop
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          state.lang = uiLang;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast(t("Storage full or blocked in Private Mode.", "Bộ nhớ trình duyệt bị đầy hoặc đang ở chế độ riêng tư."), true);
+        }
+      }
+
+      function saveDraft(key, obj) {
+        try {
+          if (obj == null) localStorage.removeItem(key);
+          else localStorage.setItem(key, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      function loadDraft(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* =======================================================================
+         CORE ITEM & PACKET MATH ENGINE
+         ======================================================================= */
+      function evaluateItem(item) {
+        const hasPrice = item.packPrice !== null && item.packPrice !== "" && !isNaN(Number(item.packPrice));
+        const priceNum = hasPrice ? Number(item.packPrice) : null;
+        const hasUnitsPerPack = item.unitsPerPack !== null && item.unitsPerPack !== "" && !isNaN(Number(item.unitsPerPack)) && Number(item.unitsPerPack) > 0;
+        const upp = hasUnitsPerPack ? Number(item.unitsPerPack) : null;
+        const unitsPerPacket = (item.unitsPerPacket === null || item.unitsPerPacket === "" || isNaN(Number(item.unitsPerPacket)))
+          ? 0
+          : Number(item.unitsPerPacket);
+
+        const isNegative = (priceNum !== null && priceNum < 0) || (upp !== null && upp < 0) || unitsPerPacket < 0;
+        const isIncomplete = !hasPrice || !hasUnitsPerPack || isNegative;
+        const isGift = hasPrice && priceNum === 0;
+        const isExcluded = unitsPerPacket === 0;
+        const exceedsOnePack = hasUnitsPerPack && unitsPerPacket > upp;
+
+        const unitPrice = !isIncomplete ? priceNum / upp : null;
+        const packetCost = (!isIncomplete && !isExcluded) ? unitPrice * unitsPerPacket : (isExcluded ? 0 : null);
+
+        return {
+          isIncomplete,
+          isGift,
+          isExcluded,
+          exceedsOnePack,
+          priceNum,
+          unitsPerPack: upp,
+          unitsPerPacket,
+          unitPrice,
+          packetCost
+        };
+      }
+
+      function computePacketSummary(items) {
+        let onePacketCost = 0;
+        let activeCount = 0;
+        let incompleteCount = 0;
+        let excludedCount = 0;
+
+        for (const item of items) {
+          const ev = evaluateItem(item);
+          if (ev.isExcluded) {
+            excludedCount++;
+            continue;
+          }
+          if (ev.isIncomplete) {
+            incompleteCount++;
+          } else {
+            activeCount++;
+            onePacketCost += ev.packetCost;
+          }
+        }
+
+        return {
+          onePacketCost,
+          activeCount,
+          incompleteCount,
+          excludedCount
+        };
+      }
+
+      /* =======================================================================
+         CHRONOLOGICAL LEDGER ENGINE (NO BACKDATED BORROWING FROM FUTURE PACKS)
+         ======================================================================= */
+      const LOG_TYPE_ORDER = { opening: 1, purchase: 2, adjust: 3, packet: 4 };
+
+      function sortLogsChronologically(logs) {
+        return logs.slice().sort((a, b) => {
+          const dtA = (a.date || "") + "T" + (a.time || "00:00");
+          const dtB = (b.date || "") + "T" + (b.time || "00:00");
+          if (dtA !== dtB) return dtA < dtB ? -1 : 1;
+          const pA = LOG_TYPE_ORDER[a.type] || 9;
+          const pB = LOG_TYPE_ORDER[b.type] || 9;
+          if (pA !== pB) return pA - pB;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+      }
+
+      function recalculateLedger(items, logs) {
+        const sorted = sortLogsChronologically(logs);
+        const running = {};
+        const hadStockBefore = {};
+        const itemMap = {};
+
+        for (const it of items) {
+          running[it.id] = 0;
+          hadStockBefore[it.id] = false;
+          itemMap[it.id] = it;
+        }
+
+        const entrySnapshots = {};
+        const endOfDayBalances = {};
+
+        for (const entry of sorted) {
+          if (entry.type === "opening" || entry.type === "purchase") {
+            const units = Number(entry.unitsDelta || 0);
+            if (entry.itemId && running[entry.itemId] !== undefined) {
+              running[entry.itemId] = Math.round((running[entry.itemId] + units) * 1000) / 1000;
+              if (units > 0) hadStockBefore[entry.itemId] = true;
+            }
+          } else if (entry.type === "adjust") {
+            if (entry.itemId && running[entry.itemId] !== undefined) {
+              let nextVal;
+              if (entry.adjustMode === "set") {
+                nextVal = Number(entry.targetUnits);
+              } else {
+                nextVal = running[entry.itemId] + Number(entry.unitsDelta || 0);
+              }
+              nextVal = Math.round(nextVal * 1000) / 1000;
+              if (nextVal < 0) {
+                const nm = itemMap[entry.itemId] ? itemMap[entry.itemId].name : entry.itemId;
+                return {
+                  ok: false,
+                  reasonEn: `Cannot adjust "${nm}" on ${formatVNDate(entry.date)} ${entry.time}: remaining stock would drop below 0 (${nextVal} units).`,
+                  reasonVi: `Không thể điều chỉnh "${nm}" vào ${formatVNDate(entry.date)} ${entry.time}: tồn kho lúc đó sẽ âm (${nextVal} cái).`
+                };
+              }
+              running[entry.itemId] = nextVal;
+              if (nextVal > 0) hadStockBefore[entry.itemId] = true;
+            }
+          } else if (entry.type === "packet") {
+            const usageMap = entry.itemUnits || {};
+            for (const itemId of Object.keys(usageMap)) {
+              if (running[itemId] === undefined) continue;
+              const need = Number(usageMap[itemId] || 0);
+              if (need <= 0) continue;
+              const avail = running[itemId];
+              if (avail < need - 1e-6) {
+                const nm = itemMap[itemId] ? itemMap[itemId].name : itemId;
+                if (!hadStockBefore[itemId] && avail === 0) {
+                  return {
+                    ok: false,
+                    reasonEn: `No stock of "${nm}" existed on ${formatVNDate(entry.date)} ${entry.time} (need ${need} units, had 0). Past packet days cannot use packs bought later. Add Opening Stock or a purchase on or before that date first.`,
+                    reasonVi: `Chưa có tồn kho "${nm}" vào ${formatVNDate(entry.date)} ${entry.time} (cần ${need} cái, hiện có 0). Ngày cũ không thể trừ vào gói mua sau đó. Hãy thêm Tồn đầu kỳ hoặc lượt mua từ ngày đó trở về trước.`
+                  };
+                }
+                return {
+                  ok: false,
+                  reasonEn: `Not enough "${nm}" on ${formatVNDate(entry.date)} ${entry.time} (need ${need} units, only ${avail} units remained on that day). Past days cannot borrow from later purchases.`,
+                  reasonVi: `Không đủ "${nm}" vào ${formatVNDate(entry.date)} ${entry.time} (cần ${need} cái, ngày đó chỉ còn ${avail} cái). Ngày cũ không thể mượn từ gói mua sau đó.`
+                };
+              }
+              running[itemId] = Math.round((avail - need) * 1000) / 1000;
+            }
+          }
+
+          // Snapshot after this entry
+          entrySnapshots[entry.id] = Object.assign({}, running);
+          endOfDayBalances[entry.date] = Object.assign({}, running);
+        }
+
+        // Remaining today = balance as of end of today (or latest if there are only past/today entries)
+        const todayISO = toISODate(new Date());
+        const remainingToday = {};
+        for (const it of items) remainingToday[it.id] = 0;
+
+        for (const entry of sorted) {
+          if (entry.date <= todayISO) {
+            Object.assign(remainingToday, entrySnapshots[entry.id]);
+          }
+        }
+
+        return {
+          ok: true,
+          sorted,
+          currentStock: running,
+          remainingToday,
+          entrySnapshots,
+          endOfDayBalances
+        };
+      }
+
+      /* =======================================================================
+         SHOPPING LIST & SCHEDULE MATH
+         ======================================================================= */
+      function computeShoppingPlan(items, stockByItemId, packetsNeeded) {
+        let totalEatCost = 0;
+        let totalBuyCost = 0;
+        let totalLeftoverValue = 0;
+        const rows = [];
+
+        for (const item of items) {
+          const ev = evaluateItem(item);
+          const stockUnits = Number(stockByItemId[item.id] || 0);
+
+          if (ev.isExcluded) {
+            rows.push({ item, ev, stockUnits, excluded: true });
+            continue;
+          }
+          if (ev.isIncomplete) {
+            rows.push({ item, ev, stockUnits, incomplete: true });
+            continue;
+          }
+
+          const unitsNeeded = packetsNeeded * ev.unitsPerPacket;
+          const deficit = Math.max(0, unitsNeeded - stockUnits);
+          // Exact required formula:
+          const wholePacksToBuy = Math.ceil(deficit / ev.unitsPerPack);
+          const boughtUnits = wholePacksToBuy * ev.unitsPerPack;
+          const buyCost = wholePacksToBuy * ev.priceNum;
+          const eatCost = unitsNeeded * ev.unitPrice;
+          const endingUnits = stockUnits + boughtUnits - unitsNeeded;
+          const leftoverValue = endingUnits * ev.unitPrice;
+          const stockLastsPackets = ev.unitsPerPacket > 0 ? Math.floor(stockUnits / ev.unitsPerPacket) : 0;
+
+          totalEatCost += eatCost;
+          totalBuyCost += buyCost;
+          totalLeftoverValue += leftoverValue;
+
+          rows.push({
+            item,
+            ev,
+            stockUnits,
+            unitsNeeded,
+            wholePacksToBuy,
+            boughtUnits,
+            buyCost,
+            eatCost,
+            endingUnits,
+            leftoverValue,
+            stockLastsPackets
+          });
+        }
+
+        return {
+          packetsNeeded,
+          rows,
+          totalEatCost,
+          totalBuyCost,
+          totalLeftoverValue
+        };
+      }
+
+      function estimatePacketsUntilDate(todayISO, targetISO) {
+        if (targetISO < todayISO) {
+          return { packets: 0, totalDays: 0, daughterPackets: 0, sonPackets: 0 };
+        }
+        const totalDays = diffDaysInclusive(todayISO, targetISO);
+        const dPpd = Math.max(0, Number(state.children.daughter.packetsPerDay) || 0);
+        const sPpd = Math.max(0, Number(state.children.son.packetsPerDay) || 0);
+
+        // Calculate proportional school days from configured weeks for overlapping dates,
+        // and default weekly rhythm (daughter 6/7, son 5/7) for dates outside configured weeks.
+        let daughterDaysEst = 0;
+        let sonDaysEst = 0;
+
+        for (let i = 0; i < totalDays; i++) {
+          const dayISO = addDaysISO(todayISO, i);
+          const matchedWeek = state.schedule.weeks.find(w => dayISO >= w.from && dayISO <= w.to);
+          if (matchedWeek) {
+            const wLen = Math.max(1, diffDaysInclusive(matchedWeek.from, matchedWeek.to));
+            daughterDaysEst += (Number(matchedWeek.daughterDays) || 0) / wLen;
+            sonDaysEst += (Number(matchedWeek.sonDays) || 0) / wLen;
+          } else {
+            const d = parseISODate(dayISO);
+            const dow = d.getDay(); // 0=Sun, 6=Sat
+            // Default: daughter studies Mon-Sat (6 days), son studies Mon-Fri (5 days)
+            if (dow !== 0) daughterDaysEst += 1;
+            if (dow >= 1 && dow <= 5) sonDaysEst += 1;
+          }
+        }
+
+        const dDays = Math.round(daughterDaysEst);
+        const sDays = Math.round(sonDaysEst);
+        const daughterPackets = Math.round(dDays * dPpd);
+        const sonPackets = Math.round(sDays * sPpd);
+
+        return {
+          totalDays,
+          daughterDays: dDays,
+          sonDays: sDays,
+          daughterPackets,
+          sonPackets,
+          packets: daughterPackets + sonPackets
+        };
+      }
+
+      /* =======================================================================
+         BUILT-IN SELF-TEST (EXACT REQUIRED MATH + CHRONOLOGICAL PROTECTION)
+         ======================================================================= */
+      function runSelfTest() {
+        const testItems = createPreloadedItems();
+        const summary = computePacketSummary(testItems);
+        const zeroStock = { item_cookies: 0, item_jelly: 0, item_wafers: 0 };
+        const plan44 = computeShoppingPlan(testItems, zeroStock, 44);
+
+        // Chronological protection test: packet on Mon 21/12 with pack bought Wed 23/12 must be refused
+        const chronoBad = recalculateLedger(testItems, [
+          {
+            id: "t1",
+            type: "packet",
+            date: "2026-12-21",
+            time: "07:00",
+            packetsCount: 1,
+            itemUnits: { item_cookies: 3, item_jelly: 4, item_wafers: 2 },
+            createdAt: 1
+          },
+          {
+            id: "t2",
+            type: "purchase",
+            date: "2026-12-23",
+            time: "10:00",
+            itemId: "item_cookies",
+            packs: 1,
+            unitsDelta: 24,
+            createdAt: 2
+          }
+        ]);
+
+        const checks = [
+          {
+            label: t("1 packet = 19.000đ (6k + 7k + 6k)", "1 túi = 19.000đ (6k + 7k + 6k)"),
+            expected: 19000,
+            actual: Math.round(summary.onePacketCost),
+            pass: Math.round(summary.onePacketCost) === 19000
+          },
+          {
+            label: t("44 packets: Kids eat = 836.000đ", "44 túi: Con ăn = 836.000đ"),
+            expected: 836000,
+            actual: Math.round(plan44.totalEatCost),
+            pass: Math.round(plan44.totalEatCost) === 836000
+          },
+          {
+            label: t("44 packets: Buy whole packs = 873.000đ", "44 túi: Mua nguyên gói = 873.000đ"),
+            expected: 873000,
+            actual: Math.round(plan44.totalBuyCost),
+            pass: Math.round(plan44.totalBuyCost) === 873000
+          },
+          {
+            label: t("44 packets: Leftovers = 37.000đ", "44 túi: Đồ dư = 37.000đ"),
+            expected: 37000,
+            actual: Math.round(plan44.totalLeftoverValue),
+            pass: Math.round(plan44.totalLeftoverValue) === 37000
+          },
+          {
+            label: t("Backdate guard blocks future-pack borrowing", "Chặn ngày cũ trừ vào gói mua sau"),
+            expected: "Blocked",
+            actual: chronoBad.ok ? "Allowed" : "Blocked",
+            pass: chronoBad.ok === false
+          }
+        ];
+
+        const allPassed = checks.every(c => c.pass);
+        return { allPassed, checks };
+      }
+
+      /* =======================================================================
+         UI HELPERS: TOAST & MODAL
+         ======================================================================= */
+      let toastTimer = null;
+      function showToast(msg, isWarn) {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.className = "toast show" + (isWarn ? " warn" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove("show");
+        }, 3200);
+      }
+
+      function openModal(title, htmlContent) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalBody").innerHTML = htmlContent;
+        document.getElementById("modalBackdrop").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("modalBackdrop").classList.remove("open");
+      }
+
+      document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      /* =======================================================================
+         NAVIGATION & HEADER
+         ======================================================================= */
+      const TABS = [
+        {
+          id: "packets",
+          en: "Packets",
+          vi: "Túi ăn",
+          icon: '<svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>'
+        },
+        {
+          id: "weeks",
+          en: "Weeks",
+          vi: "Lịch học",
+          icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'
+        },
+        {
+          id: "log",
+          en: "Log",
+          vi: "Nhật ký",
+          icon: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>'
+        },
+        {
+          id: "shop",
+          en: "Shop",
+          vi: "Đi chợ",
+          icon: '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>'
+        },
+        {
+          id: "more",
+          en: "More",
+          vi: "Cài đặt",
+          icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+        }
+      ];
+
+      function renderHeaderAndTabs() {
+        const now = new Date();
+        document.getElementById("headerTitle").textContent = t("SnackPack", "Túi Đồ Ăn");
+        document.getElementById("headerNow").textContent = formatTodayBanner(now);
+
+        const langBtn = document.getElementById("langToggleBtn");
+        langBtn.textContent = uiLang === "bi" ? "EN·VI" : uiLang.toUpperCase();
+
+        const st = runSelfTest();
+        const stBtn = document.getElementById("headerSelfTestBtn");
+        stBtn.textContent = st.allPassed ? "✓ 19k" : "! Test";
+        stBtn.className = "pill-btn " + (st.allPassed ? "ok" : "");
+
+        const tabBar = document.getElementById("tabBarInner");
+        tabBar.innerHTML = TABS.map(tab => {
+          const label = uiLang === "en" ? tab.en : uiLang === "vi" ? tab.vi : tab.en + "/" + tab.vi;
+          return `
+            <button type="button" class="tab-btn ${activeTab === tab.id ? "active" : ""}" data-tab="${tab.id}">
+              ${tab.icon}
+              <span>${escHtml(label)}</span>
+            </button>
+          `;
+        }).join("");
+
+        tabBar.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+      }
+
+      function switchTab(tabId) {
+        activeTab = tabId;
+        document.querySelectorAll(".screen").forEach(el => {
+          el.classList.toggle("active", el.id === "screen-" + tabId);
+        });
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      document.getElementById("langToggleBtn").addEventListener("click", () => {
+        uiLang = uiLang === "bi" ? "vi" : uiLang === "vi" ? "en" : "bi";
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("headerSelfTestBtn").addEventListener("click", () => {
+        switchTab("more");
+      });
+
+      /* =======================================================================
+         SCREEN 1: PACKET BUILDER & INVENTORY
+         ======================================================================= */
+      function renderPacketsScreen(ledger) {
+        const el = document.getElementById("screen-packets");
+        const summary = computePacketSummary(state.items);
+
+        let stockValue = 0;
+        for (const it of state.items) {
+          const ev = evaluateItem(it);
+          const u = ledger.remainingToday[it.id] || 0;
+          if (!ev.isIncomplete && ev.unitPrice != null) stockValue += u * ev.unitPrice;
+        }
+
+        const draft = loadDraft(DRAFT_ITEM_KEY);
+
+        let html = `
+          <div class="screen-head">
+            <h1 class="screen-title"><span class="cute-touch">🍪</span> ${escHtml(t("Packet & Inventory", "Túi đồ ăn & Tồn kho"))}</h1>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddItem">+ ${escHtml(t("Add Item", "Thêm món"))}</button>
+          </div>
+
+          <div class="card">
+            <div class="stats-grid three">
+              <div class="stat-box primary">
+                <div class="stat-label">${escHtml(t("1 Child Packet", "1 túi / bé"))}</div>
+                <div class="stat-value">${fmtVND(summary.onePacketCost)}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">${escHtml(t("Active Items", "Món trong túi"))}</div>
+                <div class="stat-value">${summary.activeCount}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">${escHtml(t("Stock Today", "Tồn kho hôm nay"))}</div>
+                <div class="stat-value">${fmtVND(stockValue)}</div>
+              </div>
+            </div>
+            ${summary.incompleteCount > 0 ? `
+              <div class="notice notice-warn">
+                ${escHtml(t(
+                  `${summary.incompleteCount} item(s) have blank price or 0 slices/pack. Please complete them for exact packet cost.`,
+                  `Có ${summary.incompleteCount} món chưa nhập giá hoặc số cái/gói = 0. Hãy bổ sung để tính chính xác.`
+                ))}
+              </div>
+            ` : ""}
+            ${draft ? `
+              <div class="notice notice-info" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span>${escHtml(t("You have an unsaved item draft.", "Bạn có bản nháp món ăn chưa lưu."))}</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnResumeItemDraft">${escHtml(t("Resume", "Mở lại"))}</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        if (state.items.length === 0) {
+          html += `
+            <div class="card">
+              <p class="muted">${escHtml(t("No snack items yet. Tap + Add Item to build a child's packet.", "Chưa có món nào. Nhấn + Thêm món để tạo túi đồ ăn cho bé."))}</p>
+            </div>
+          `;
+        } else {
+          for (const item of state.items) {
+            const ev = evaluateItem(item);
+            const stockUnits = ledger.remainingToday[item.id] || 0;
+            const stockFmt = fmtUnitsAsPacks(stockUnits, ev.unitsPerPack);
+
+            const badges = [];
+            if (ev.isIncomplete) badges.push(`<span class="badge badge-warn">${escHtml(t("Incomplete", "Chưa đủ thông tin"))}</span>`);
+            if (ev.isGift) badges.push(`<span class="badge badge-info">${escHtml(t("Gift (0đ)", "Quà tặng (0đ)"))}</span>`);
+            if (ev.isExcluded) badges.push(`<span class="badge badge-muted">${escHtml(t("Excluded (0/pkt)", "Không tính vào túi"))}</span>`);
+            if (ev.exceedsOnePack) badges.push(`<span class="badge badge-warn">${escHtml(t(">1 pack/pkt", ">1 gói/túi"))}</span>`);
+
+            html += `
+              <div class="card" style="${ev.isIncomplete ? "border-color: var(--warn-border);" : ""}">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">${escHtml(item.name)}</h2>
+                    <div class="muted mono-num">
+                      ${ev.priceNum === null ? escHtml(t("Price blank", "Chưa nhập giá")) : fmtVND(ev.priceNum)}
+                      / ${ev.unitsPerPack ? ev.unitsPerPack + " " + escHtml(t("units", "cái")) : escHtml(t("? units", "? cái"))}
+                      · ${ev.unitsPerPacket} ${escHtml(t("units/pkt", "cái/túi"))}
+                    </div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono-num" style="font-weight:750;font-size:16px;color:var(--primary);">
+                      ${ev.packetCost === null ? "—" : fmtVND(ev.packetCost)}
+                    </div>
+                    <div class="small muted">${escHtml(t("per packet", "mỗi túi"))}</div>
+                  </div>
+                </div>
+
+                ${badges.length ? `<div class="item-meta">${badges.join("")}</div>` : ""}
+
+                <div class="stock-strip">
+                  <div>
+                    <div class="small muted">${escHtml(t("Current Stock (Today)", "Tồn kho hôm nay"))}</div>
+                    <div class="mono-num" style="font-weight:700;">${escHtml(stockFmt)} <span class="muted small">(${stockUnits} ${escHtml(t("u", "cái"))})</span></div>
+                  </div>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-secondary btn-sm" data-restock-item="${item.id}">+ ${escHtml(t("Stock", "Nhập"))}</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-edit-item="${item.id}">${escHtml(t("Edit", "Sửa"))}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        el.innerHTML = html;
+
+        document.getElementById("btnAddItem").addEventListener("click", () => openItemModal(null));
+        const resumeBtn = document.getElementById("btnResumeItemDraft");
+        if (resumeBtn) {
+          resumeBtn.addEventListener("click", () => openItemModal(draft.editingId || null, draft));
+        }
+
+        el.querySelectorAll("[data-edit-item]").forEach(btn => {
+          btn.addEventListener("click", () => openItemModal(btn.dataset.editItem));
+        });
+        el.querySelectorAll("[data-restock-item]").forEach(btn => {
+          btn.addEventListener("click", () => openLogModal("purchase", null, btn.dataset.restockItem));
+        });
+      }
+
+      function openItemModal(editingId, presetDraft) {
+        const existing = editingId ? state.items.find(i => i.id === editingId) : null;
+        const init = presetDraft || (existing ? {
+          editingId: existing.id,
+          name: existing.name,
+          packPrice: existing.packPrice === null ? "" : String(existing.packPrice),
+          unitsPerPack: existing.unitsPerPack === null ? "" : String(existing.unitsPerPack),
+          unitsPerPacket: existing.unitsPerPacket === null ? "" : String(existing.unitsPerPacket)
+        } : {
+          editingId: null,
+          name: "",
+          packPrice: "",
+          unitsPerPack: "",
+          unitsPerPacket: "1"
+        });
+
+        const title = existing ? t("Edit Snack Item", "Sửa món đồ ăn") : t("Add Snack Item", "Thêm món đồ ăn");
+
+        openModal(title, `
+          <form id="itemForm" novalidate>
+            <div class="field">
+              <label for="fItemName">${escHtml(t("Snack Name", "Tên món"))}</label>
+              <input class="input" id="fItemName" type="text" placeholder="${escHtml(t("e.g. Cookies · Bánh quy", "VD: Bánh quy"))}" value="${escHtml(init.name)}" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fPackPrice">${escHtml(t("Pack Price (đ) — 0 for gift", "Giá 1 gói (đ) — 0 nếu là quà"))}</label>
+                <input class="input mono-num" id="fPackPrice" type="number" inputmode="numeric" step="500" placeholder="${escHtml(t("e.g. 48000", "VD: 48000"))}" value="${escHtml(init.packPrice)}" />
+              </div>
+              <div class="field">
+                <label for="fUnitsPerPack">${escHtml(t("Units / Slices per Pack", "Số cái / miếng mỗi gói"))}</label>
+                <input class="input mono-num" id="fUnitsPerPack" type="number" inputmode="decimal" step="1" placeholder="${escHtml(t("e.g. 24", "VD: 24"))}" value="${escHtml(init.unitsPerPack)}" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fUnitsPerPacket">${escHtml(t("Units per Packet (1 child/day, 0 = exclude)", "Số cái / 1 túi bé (0 = không tính)"))}</label>
+              <input class="input mono-num" id="fUnitsPerPacket" type="number" inputmode="decimal" step="1" placeholder="3" value="${escHtml(init.unitsPerPacket)}" />
+            </div>
+
+            <div id="itemValidationArea"></div>
+
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="btnSaveItem">${escHtml(t("Save Item", "Lưu món"))}</button>
+              ${existing ? `<button type="button" class="btn btn-warn" id="btnDeleteItem">${escHtml(t("Delete", "Xóa"))}</button>` : ""}
+            </div>
+          </form>
+        `);
+
+        const fName = document.getElementById("fItemName");
+        const fPrice = document.getElementById("fPackPrice");
+        const fPackU = document.getElementById("fUnitsPerPack");
+        const fPktU = document.getElementById("fUnitsPerPacket");
+        const valArea = document.getElementById("itemValidationArea");
+        const saveBtn = document.getElementById("btnSaveItem");
+
+        function validateItemForm() {
+          // Autosave draft on every keystroke
+          saveDraft(DRAFT_ITEM_KEY, {
+            editingId: editingId || null,
+            name: fName.value,
+            packPrice: fPrice.value,
+            unitsPerPack: fPackU.value,
+            unitsPerPacket: fPktU.value
+          });
+
+          const notices = [];
+          let blocked = false;
+
+          [fName, fPrice, fPackU, fPktU].forEach(inp => inp.classList.remove("gentle-warn"));
+
+          if (!fName.value.trim()) {
+            fName.classList.add("gentle-warn");
+            notices.push({ type: "warn", msg: t("Please enter a snack name.", "Vui lòng nhập tên món.") });
+            blocked = true;
+          }
+
+          const priceRaw = fPrice.value.trim();
+          const packURaw = fPackU.value.trim();
+          const pktURaw = fPktU.value.trim();
+
+          const priceNum = priceRaw === "" ? null : Number(priceRaw);
+          const packUNum = packURaw === "" ? null : Number(packURaw);
+          const pktUNum = pktURaw === "" ? 0 : Number(pktURaw);
+
+          if ((priceNum !== null && priceNum < 0) || (packUNum !== null && packUNum < 0) || pktUNum < 0) {
+            if (priceNum !== null && priceNum < 0) fPrice.classList.add("gentle-warn");
+            if (packUNum !== null && packUNum < 0) fPackU.classList.add("gentle-warn");
+            if (pktUNum < 0) fPktU.classList.add("gentle-warn");
+            notices.push({ type: "warn", msg: t("Negative numbers are not allowed. Please enter 0 or greater.", "Không chấp nhận số âm. Vui lòng nhập số từ 0 trở lên.") });
+            blocked = true;
+          }
+
+          if (priceRaw === "") {
+            fPrice.classList.add("gentle-warn");
+            notices.push({ type: "warn", msg: t("Blank price marks this item incomplete. Enter 0 if it is a gift.", "Để trống giá sẽ đánh dấu món chưa hoàn chỉnh. Nhập 0 nếu là quà tặng.") });
+          } else if (priceNum === 0) {
+            notices.push({ type: "info", msg: t("Price is 0đ — counted as a gift.", "Giá 0đ — tính là quà tặng.") });
+          }
+
+          if (packURaw === "" || packUNum === 0) {
+            fPackU.classList.add("gentle-warn");
+            notices.push({ type: "warn", msg: t("Zero or blank units per pack marks this item incomplete (never silent zero).", "Số cái/gói trống hoặc bằng 0 sẽ đánh dấu chưa hoàn chỉnh.") });
+          }
+
+          if (pktUNum === 0) {
+            notices.push({ type: "info", msg: t("0 units/packet excludes this item from daily packets.", "0 cái/túi sẽ không tính món này vào túi mỗi ngày.") });
+          } else if (packUNum && packUNum > 0 && pktUNum > packUNum) {
+            notices.push({ type: "warn", msg: t("Units per packet exceeds 1 pack. Allowed, just double-check if intended.", "Số cái/túi lớn hơn 1 gói. Vẫn cho phép lưu, bạn kiểm tra lại nhé.") });
+          }
+
+          if (!blocked && priceNum !== null && packUNum > 0 && pktUNum > 0) {
+            const perPkt = (priceNum / packUNum) * pktUNum;
+            notices.push({
+              type: "ok",
+              msg: t(`Preview: 1 packet uses ${fmtVND(perPkt)} of this item.`, `Xem trước: 1 túi dùng ${fmtVND(perPkt)} cho món này.`)
+            });
+          }
+
+          valArea.innerHTML = notices.map(n => `<div class="notice notice-${n.type}">${escHtml(n.msg)}</div>`).join("");
+          saveBtn.disabled = blocked;
+          return !blocked;
+        }
+
+        [fName, fPrice, fPackU, fPktU].forEach(inp => inp.addEventListener("input", validateItemForm));
+        validateItemForm();
+
+        document.getElementById("itemForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!validateItemForm()) return;
+
+          const payload = {
+            id: existing ? existing.id : uid("item"),
+            name: fName.value.trim(),
+            packPrice: fPrice.value.trim() === "" ? null : Number(fPrice.value.trim()),
+            unitsPerPack: fPackU.value.trim() === "" ? null : Number(fPackU.value.trim()),
+            unitsPerPacket: fPktU.value.trim() === "" ? 0 : Number(fPktU.value.trim())
+          };
+
+          if (existing) {
+            const idx = state.items.findIndex(i => i.id === existing.id);
+            state.items[idx] = payload;
+          } else {
+            state.items.push(payload);
+          }
+
+          saveDraft(DRAFT_ITEM_KEY, null);
+          saveState();
+          closeModal();
+          showToast(t("Item saved.", "Đã lưu món ăn."));
+          renderAll();
+        });
+
+        if (existing) {
+          document.getElementById("btnDeleteItem").addEventListener("click", () => {
+            openConfirmModal(
+              t("Delete Snack Item?", "Xóa món này?"),
+              t(`Remove "${existing.name}" from your packet list? Past log entries will stay in history.`, `Xóa "${existing.name}" khỏi danh sách túi ăn? Lịch sử nhật ký cũ vẫn được giữ lại.`),
+              () => {
+                state.items = state.items.filter(i => i.id !== existing.id);
+                saveDraft(DRAFT_ITEM_KEY, null);
+                saveState();
+                showToast(t("Item deleted.", "Đã xóa món ăn."));
+                renderAll();
+              }
+            );
+          });
+        }
+      }
+
+      /* =======================================================================
+         SCREEN 2: SCHOOL DAYS, WEEK BY WEEK, REAL DATES
+         ======================================================================= */
+      function renderWeeksScreen() {
+        const el = document.getElementById("screen-weeks");
+        const summary = computePacketSummary(state.items);
+        const sched = state.schedule;
+
+        const parts = sched.yearMonth.split("-").map(Number);
+        const daysInMonth = new Date(parts[0], parts[1], 0).getDate();
+        const monthEndISO = sched.yearMonth + "-" + pad2(daysInMonth);
+        const startISO = sched.yearMonth + "-" + pad2(Math.min(daysInMonth, Math.max(1, Number(sched.startDay) || 1)));
+
+        const dName = state.children.daughter.name;
+        const sName = state.children.son.name;
+        const dPpd = Number(state.children.daughter.packetsPerDay) || 0;
+        const sPpd = Number(state.children.son.packetsPerDay) || 0;
+
+        let totalDaughterDays = 0;
+        let totalSonDays = 0;
+        for (const w of sched.weeks) {
+          totalDaughterDays += Number(w.daughterDays) || 0;
+          totalSonDays += Number(w.sonDays) || 0;
+        }
+
+        const daughterPackets = totalDaughterDays * dPpd;
+        const sonPackets = totalSonDays * sPpd;
+        const combinedPackets = daughterPackets + sonPackets;
+
+        const daughterCost = daughterPackets * summary.onePacketCost;
+        const sonCost = sonPackets * summary.onePacketCost;
+        const combinedCost = combinedPackets * summary.onePacketCost;
+
+        const firstFrom = sched.weeks.length ? sched.weeks[0].from : startISO;
+        const lastTo = sched.weeks.length ? sched.weeks[sched.weeks.length - 1].to : monthEndISO;
+
+        const assumptionEn = `Counting only from ${formatWeekdayDate(firstFrom)} to ${formatWeekdayDate(lastTo)} (${sched.weeks.length} week(s)): ${dName} ${totalDaughterDays} days × ${dPpd} pkt/day (${daughterPackets} pkts) + ${sName} ${totalSonDays} days × ${sPpd} pkt/day (${sonPackets} pkts) = ${combinedPackets} packets at ${fmtVND(summary.onePacketCost)}/packet.`;
+        const assumptionVi = `Chỉ tính từ ${formatWeekdayDate(firstFrom)} đến ${formatWeekdayDate(lastTo)} (${sched.weeks.length} tuần): ${dName} ${totalDaughterDays} ngày × ${dPpd} túi/ngày (${daughterPackets} túi) + ${sName} ${totalSonDays} ngày × ${sPpd} túi/ngày (${sonPackets} túi) = ${combinedPackets} túi × ${fmtVND(summary.onePacketCost)}/túi.`;
+
+        let weeksHtml = sched.weeks.map((w, idx) => {
+          const wLen = Math.max(1, diffDaysInclusive(w.from, w.to));
+          const rangeInvalid = w.to < w.from;
+          return `
+            <div class="card" style="${rangeInvalid ? "border-color:var(--warn-border);" : ""}">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${escHtml(t(`Week ${idx + 1}`, `Tuần ${idx + 1}`))} · <span class="mono-num">${formatShortDate(w.from)}–${formatShortDate(w.to)}</span></h3>
+                  <div class="small muted">${wLen} ${escHtml(t("days max", "ngày tối đa"))}</div>
+                </div>
+                ${sched.weeks.length > 1 ? `<button type="button" class="btn btn-ghost btn-sm" data-del-week="${w.id}">${escHtml(t("Remove", "Xóa"))}</button>` : ""}
+              </div>
+
+              <div class="field-row" style="margin-bottom:10px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label>${escHtml(t("From", "Từ"))}</label>
+                  <input class="input mono-num" type="date" value="${w.from}" data-wk-from="${w.id}" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>${escHtml(t("To", "Đến"))}</label>
+                  <input class="input mono-num" type="date" value="${w.to}" data-wk-to="${w.id}" />
+                </div>
+              </div>
+
+              ${rangeInvalid ? `<div class="notice notice-warn">${escHtml(t("End date is before start date.", "Ngày kết thúc đang trước ngày bắt đầu."))}</div>` : ""}
+
+              <div class="divider"></div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <div>
+                  <div style="font-weight:650;">${escHtml(dName)}</div>
+                  <div class="small muted">${escHtml(t("School / packet days", "Số ngày học / túi"))}</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" data-step="${w.id}:daughter:-1">−</button>
+                  <input type="number" inputmode="numeric" min="0" max="${wLen}" value="${w.daughterDays}" data-days-input="${w.id}:daughter" />
+                  <button type="button" data-step="${w.id}:daughter:1">+</button>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-weight:650;">${escHtml(sName)}</div>
+                  <div class="small muted">${escHtml(t("School / packet days", "Số ngày học / túi"))}</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" data-step="${w.id}:son:-1">−</button>
+                  <input type="number" inputmode="numeric" min="0" max="${wLen}" value="${w.sonDays}" data-days-input="${w.id}:son" />
+                  <button type="button" data-step="${w.id}:son:1">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        el.innerHTML = `
+          <div class="screen-head">
+            <h1 class="screen-title"><span class="cute-touch">🎒</span> ${escHtml(t("School Weeks", "Lịch học theo tuần"))}</h1>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddWeek">+ ${escHtml(t("Week", "Tuần"))}</button>
+          </div>
+
+          <!-- Child Profiles -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">${escHtml(t("Children & Packets/Day", "Thông tin các bé & Số túi/ngày"))}</div>
+            <div class="field-row">
+              <div class="field">
+                <label>${escHtml(t("Child 1 Name", "Tên bé 1"))}</label>
+                <input class="input" id="inpDaughterName" type="text" value="${escHtml(dName)}" />
+              </div>
+              <div class="field">
+                <label>${escHtml(t("Packets / Day", "Số túi / ngày"))}</label>
+                <input class="input mono-num" id="inpDaughterPpd" type="number" inputmode="decimal" min="0" step="1" value="${dPpd}" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field" style="margin-bottom:0;">
+                <label>${escHtml(t("Child 2 Name", "Tên bé 2"))}</label>
+                <input class="input" id="inpSonName" type="text" value="${escHtml(sName)}" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>${escHtml(t("Packets / Day", "Số túi / ngày"))}</label>
+                <input class="input mono-num" id="inpSonPpd" type="number" inputmode="decimal" min="0" step="1" value="${sPpd}" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Month & Start Day -->
+          <div class="card">
+            <div class="field-row">
+              <div class="field">
+                <label for="inpSchedMonth">${escHtml(t("Month", "Tháng"))}</label>
+                <input class="input mono-num" id="inpSchedMonth" type="month" value="${sched.yearMonth}" />
+              </div>
+              <div class="field">
+                <label for="inpSchedStartDay">${escHtml(t("Start Day (1–" + daysInMonth + ")", "Ngày bắt đầu (1–" + daysInMonth + ")"))}</label>
+                <input class="input mono-num" id="inpSchedStartDay" type="number" inputmode="numeric" min="1" max="${daysInMonth}" value="${sched.startDay}" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm btn-block" id="btnRebuildWeeks">
+              ${escHtml(t("Split Remaining Month into Weeks", "Chia phần còn lại của tháng thành các tuần"))}
+            </button>
+          </div>
+
+          <!-- Week Cards -->
+          ${weeksHtml}
+
+          <!-- Remaining Month Totals -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">${escHtml(t("Remaining Month Totals", "Tổng cộng phần còn lại của tháng"))}</div>
+            <div class="stats-grid" style="margin-bottom:10px;">
+              <div class="stat-box">
+                <div class="stat-label">${escHtml(dName)}</div>
+                <div class="stat-value">${fmtVND(daughterCost)}</div>
+                <div class="small muted mono-num">${totalDaughterDays} ${escHtml(t("days", "ngày"))} · ${daughterPackets} ${escHtml(t("pkts", "túi"))}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">${escHtml(sName)}</div>
+                <div class="stat-value">${fmtVND(sonCost)}</div>
+                <div class="small muted mono-num">${totalSonDays} ${escHtml(t("days", "ngày"))} · ${sonPackets} ${escHtml(t("pkts", "túi"))}</div>
+              </div>
+            </div>
+            <div class="stat-box primary">
+              <div class="stat-label">${escHtml(t("Combined Total", "Tổng cả hai bé"))}</div>
+              <div class="stat-value">${fmtVND(combinedCost)} <span class="small" style="font-weight:600;">(${combinedPackets} ${escHtml(t("packets", "túi"))})</span></div>
+            </div>
+            <div class="notice notice-info" style="margin-top:10px;margin-bottom:0;">
+              ${uiLang === "en" ? escHtml(assumptionEn) : uiLang === "vi" ? escHtml(assumptionVi) : escHtml(assumptionEn) + "<br/><br/>" + escHtml(assumptionVi)}
+            </div>
+          </div>
+        `;
+
+        // Bindings
+        document.getElementById("inpDaughterName").addEventListener("change", (e) => {
+          state.children.daughter.name = e.target.value.trim() || "Daughter · Con gái";
+          saveState();
+          renderWeeksScreen();
+        });
+        document.getElementById("inpSonName").addEventListener("change", (e) => {
+          state.children.son.name = e.target.value.trim() || "Son · Con trai";
+          saveState();
+          renderWeeksScreen();
+        });
+        document.getElementById("inpDaughterPpd").addEventListener("change", (e) => {
+          const val = Number(e.target.value);
+          if (isNaN(val) || val < 0) {
+            e.target.classList.add("gentle-warn");
+            showToast(t("Please enter 0 or greater.", "Vui lòng nhập số từ 0 trở lên."), true);
+            return;
+          }
+          state.children.daughter.packetsPerDay = val;
+          saveState();
+          renderWeeksScreen();
+        });
+        document.getElementById("inpSonPpd").addEventListener("change", (e) => {
+          const val = Number(e.target.value);
+          if (isNaN(val) || val < 0) {
+            e.target.classList.add("gentle-warn");
+            showToast(t("Please enter 0 or greater.", "Vui lòng nhập số từ 0 trở lên."), true);
+            return;
+          }
+          state.children.son.packetsPerDay = val;
+          saveState();
+          renderWeeksScreen();
+        });
+
+        document.getElementById("btnRebuildWeeks").addEventListener("click", () => {
+          const ym = document.getElementById("inpSchedMonth").value || state.schedule.yearMonth;
+          const sd = Number(document.getElementById("inpSchedStartDay").value) || 1;
+          state.schedule.yearMonth = ym;
+          state.schedule.startDay = Math.max(1, sd);
+          state.schedule.weeks = buildWeeksForMonth(ym, state.schedule.startDay);
+          saveState();
+          showToast(t("Weeks updated for selected dates.", "Đã chia lại tuần theo ngày đã chọn."));
+          renderWeeksScreen();
+        });
+
+        document.getElementById("btnAddWeek").addEventListener("click", () => {
+          const last = state.schedule.weeks[state.schedule.weeks.length - 1];
+          const nextFrom = last ? addDaysISO(last.to, 1) : toISODate(new Date());
+          const nextTo = addDaysISO(nextFrom, 6);
+          state.schedule.weeks.push({
+            id: uid("wk"),
+            from: nextFrom,
+            to: nextTo,
+            daughterDays: 6,
+            sonDays: 5
+          });
+          saveState();
+          renderWeeksScreen();
+        });
+
+        el.querySelectorAll("[data-del-week]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.schedule.weeks = state.schedule.weeks.filter(w => w.id !== btn.dataset.delWeek);
+            saveState();
+            renderWeeksScreen();
+          });
+        });
+
+        el.querySelectorAll("[data-wk-from]").forEach(inp => {
+          inp.addEventListener("change", () => {
+            const w = state.schedule.weeks.find(x => x.id === inp.dataset.wkFrom);
+            if (!w || !inp.value) return;
+            w.from = inp.value;
+            const len = Math.max(1, diffDaysInclusive(w.from, w.to));
+            w.daughterDays = Math.min(w.daughterDays, len);
+            w.sonDays = Math.min(w.sonDays, len);
+            saveState();
+            renderWeeksScreen();
+          });
+        });
+
+        el.querySelectorAll("[data-wk-to]").forEach(inp => {
+          inp.addEventListener("change", () => {
+            const w = state.schedule.weeks.find(x => x.id === inp.dataset.wkTo);
+            if (!w || !inp.value) return;
+            w.to = inp.value;
+            const len = Math.max(1, diffDaysInclusive(w.from, w.to));
+            w.daughterDays = Math.min(w.daughterDays, len);
+            w.sonDays = Math.min(w.sonDays, len);
+            saveState();
+            renderWeeksScreen();
+          });
+        });
+
+        el.querySelectorAll("[data-step]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [wid, childKey, deltaStr] = btn.dataset.step.split(":");
+            const w = state.schedule.weeks.find(x => x.id === wid);
+            if (!w) return;
+            const len = Math.max(1, diffDaysInclusive(w.from, w.to));
+            const field = childKey === "daughter" ? "daughterDays" : "sonDays";
+            w[field] = Math.max(0, Math.min(len, (Number(w[field]) || 0) + Number(deltaStr)));
+            saveState();
+            renderWeeksScreen();
+          });
+        });
+
+        el.querySelectorAll("[data-days-input]").forEach(inp => {
+          inp.addEventListener("change", () => {
+            const [wid, childKey] = inp.dataset.daysInput.split(":");
+            const w = state.schedule.weeks.find(x => x.id === wid);
+            if (!w) return;
+            const len = Math.max(1, diffDaysInclusive(w.from, w.to));
+            let val = Number(inp.value);
+            if (isNaN(val) || val < 0) {
+              inp.classList.add("gentle-warn");
+              showToast(t("Days must be 0 or greater.", "Số ngày phải từ 0 trở lên."), true);
+              return;
+            }
+            if (val > len) {
+              val = len;
+              showToast(t(`Capped at ${len} days (length of this week).`, `Giới hạn tối đa ${len} ngày theo độ dài tuần.`), true);
+            }
+            const field = childKey === "daughter" ? "daughterDays" : "sonDays";
+            w[field] = val;
+            saveState();
+            renderWeeksScreen();
+          });
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 3: DAILY LOG AND HISTORY (CHRONOLOGICAL LEDGER)
+         ======================================================================= */
+      function renderLogScreen(ledger) {
+        const el = document.getElementById("screen-log");
+        const now = new Date();
+        const todayISO = toISODate(now);
+
+        const itemMap = {};
+        state.items.forEach(it => { itemMap[it.id] = it; });
+
+        // Group sorted logs by date (newest date first for reading, chronological within day)
+        const byDate = {};
+        for (const entry of ledger.sorted) {
+          if (!byDate[entry.date]) byDate[entry.date] = [];
+          byDate[entry.date].push(entry);
+        }
+        const datesDesc = Object.keys(byDate).sort((a, b) => (a < b ? 1 : -1));
+
+        const remainingTodayHtml = state.items.map(it => {
+          const ev = evaluateItem(it);
+          const u = ledger.remainingToday[it.id] || 0;
+          return `<span class="badge badge-ok mono-num">${escHtml(it.name)}: ${escHtml(fmtUnitsAsPacks(u, ev.unitsPerPack))} (${u})</span>`;
+        }).join("");
+
+        let historyHtml = "";
+        if (datesDesc.length === 0) {
+          historyHtml = `
+            <div class="card">
+              <p class="muted">${escHtml(t(
+                "No log entries yet. Start by adding Opening Stock or a Purchase, then log Packet Days (including backdated days like Monday or yesterday).",
+                "Chưa có nhật ký nào. Hãy bắt đầu bằng cách nhập Tồn đầu kỳ hoặc Lượt mua, sau đó ghi Ngày đóng túi (có thể ghi lùi ngày như Thứ Hai hoặc hôm qua)."
+              ))}</p>
+            </div>
+          `;
+        } else {
+          for (const dateISO of datesDesc) {
+            const isToday = dateISO === todayISO;
+            const eod = ledger.endOfDayBalances[dateISO] || {};
+            const eodBadges = state.items.map(it => {
+              const ev = evaluateItem(it);
+              const u = eod[it.id] || 0;
+              return `<span class="badge badge-muted mono-num">${escHtml(it.name.split("·")[0].trim())}: ${escHtml(fmtUnitsAsPacks(u, ev.unitsPerPack))}</span>`;
+            }).join("");
+
+            const entriesHtml = byDate[dateISO].map(entry => {
+              const typeBadge = entry.type === "opening"
+                ? `<span class="badge badge-info">${escHtml(t("Opening Stock", "Tồn đầu kỳ"))}</span>`
+                : entry.type === "purchase"
+                  ? `<span class="badge badge-ok">${escHtml(t("Purchase", "Mua / Nhập"))}</span>`
+                  : entry.type === "adjust"
+                    ? `<span class="badge badge-warn">${escHtml(t("Adjust", "Điều chỉnh"))}</span>`
+                    : `<span class="badge badge-muted">${escHtml(t("Packet Day", "Đóng túi"))}</span>`;
+
+              let desc = "";
+              if (entry.type === "opening" || entry.type === "purchase") {
+                const it = itemMap[entry.itemId];
+                const nm = it ? it.name : (entry.itemName || entry.itemId);
+                const packPart = entry.packs ? `${entry.packs} ${t("packs", "gói")} = ` : "";
+                desc = `${nm}: +${packPart}${entry.unitsDelta} ${t("units", "cái")}`;
+              } else if (entry.type === "adjust") {
+                const it = itemMap[entry.itemId];
+                const nm = it ? it.name : (entry.itemName || entry.itemId);
+                if (entry.adjustMode === "set") {
+                  desc = `${nm} → ${entry.targetUnits} ${t("units", "cái")}`;
+                } else {
+                  const sign = Number(entry.unitsDelta) >= 0 ? "+" : "";
+                  desc = `${nm}: ${sign}${entry.unitsDelta} ${t("units", "cái")}`;
+                }
+              } else if (entry.type === "packet") {
+                const usedParts = Object.keys(entry.itemUnits || {}).map(id => {
+                  const nm = itemMap[id] ? itemMap[id].name.split("·")[0].trim() : id;
+                  return `${nm} −${entry.itemUnits[id]}`;
+                });
+                desc = `${entry.packetsCount} ${t("packet(s)", "túi")}${entry.childLabel ? " (" + entry.childLabel + ")" : ""} · ${usedParts.join(", ")}`;
+              }
+
+              return `
+                <div class="log-entry">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span class="mono-num small muted" style="font-weight:700;">${escHtml(entry.time)}</span>
+                      ${typeBadge}
+                    </div>
+                    <div class="btn-row" style="gap:4px;">
+                      <button type="button" class="btn btn-ghost btn-sm" data-edit-log="${entry.id}">${escHtml(t("Edit", "Sửa"))}</button>
+                      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--warn-text);" data-del-log="${entry.id}">${escHtml(t("Del", "Xóa"))}</button>
+                    </div>
+                  </div>
+                  <div style="margin-top:4px;font-size:14px;">${escHtml(desc)}</div>
+                  ${entry.note ? `<div class="small muted" style="margin-top:2px;">${escHtml(entry.note)}</div>` : ""}
+                </div>
+              `;
+            }).join("");
+
+            historyHtml += `
+              <div class="card">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <div>
+                    <h3 class="card-title">${escHtml(formatWeekdayDate(dateISO))} ${isToday ? `<span class="badge badge-ok">${escHtml(t("Today", "Hôm nay"))}</span>` : ""}</h3>
+                    <div class="small muted">${escHtml(isToday ? t("Balance after today's entries", "Tồn kho sau các mục hôm nay") : t("End-of-day balance on this past date", "Tồn kho cuối ngày hôm đó"))}</div>
+                  </div>
+                </div>
+                <div class="balance-chips" style="margin-bottom:10px;">${eodBadges}</div>
+                ${entriesHtml}
+              </div>
+            `;
+          }
+        }
+
+        el.innerHTML = `
+          <div class="screen-head">
+            <h1 class="screen-title"><span class="cute-touch">📔</span> ${escHtml(t("Daily Log", "Nhật ký mỗi ngày"))}</h1>
+          </div>
+
+          <!-- Today Banner & Remaining Today (kept separate from past days) -->
+          <div class="card">
+            <div class="small muted">${escHtml(t("Today", "Hôm nay"))}</div>
+            <div style="font-size:16px;font-weight:750;margin-bottom:8px;" class="mono-num">${escHtml(formatTodayBanner(now))}</div>
+            <div class="small muted" style="margin-bottom:5px;">${escHtml(t("Remaining Today (separate from past days)", "Tồn kho hôm nay (tách biệt với các ngày cũ)"))}</div>
+            <div class="balance-chips">${remainingTodayHtml || `<span class="muted small">—</span>`}</div>
+            <div class="divider"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnLogPacket">+ ${escHtml(t("Packet Day", "Đóng túi"))}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnLogPurchase">+ ${escHtml(t("Buy / Restock", "Mua / Nhập"))}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnLogOpening">+ ${escHtml(t("Opening Stock", "Tồn đầu kỳ"))}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnLogAdjust">± ${escHtml(t("Adjust", "Điều chỉnh"))}</button>
+            </div>
+          </div>
+
+          ${historyHtml}
+        `;
+
+        document.getElementById("btnLogPacket").addEventListener("click", () => openLogModal("packet"));
+        document.getElementById("btnLogPurchase").addEventListener("click", () => openLogModal("purchase"));
+        document.getElementById("btnLogOpening").addEventListener("click", () => openLogModal("opening"));
+        document.getElementById("btnLogAdjust").addEventListener("click", () => openLogModal("adjust"));
+
+        el.querySelectorAll("[data-edit-log]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const entry = state.logs.find(l => l.id === btn.dataset.editLog);
+            if (entry) openLogModal(entry.type, entry);
+          });
+        });
+
+        el.querySelectorAll("[data-del-log]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const entry = state.logs.find(l => l.id === btn.dataset.delLog);
+            if (!entry) return;
+            const proposed = state.logs.filter(l => l.id !== entry.id);
+            const check = recalculateLedger(state.items, proposed);
+            if (!check.ok) {
+              openModal(
+                t("Cannot Delete Entry", "Không thể xóa mục này"),
+                `<div class="notice notice-warn">${escHtml(t(check.reasonEn, check.reasonVi))}</div>
+                 <button type="button" class="btn btn-primary btn-block" id="btnAckBlock">${escHtml(t("Got it", "Đã hiểu"))}</button>`
+              );
+              document.getElementById("btnAckBlock").addEventListener("click", closeModal);
+              return;
+            }
+            openConfirmModal(
+              t("Delete Log Entry?", "Xóa mục nhật ký này?"),
+              t("Stock balances will be recalculated chronologically.", "Tồn kho sẽ được tính lại theo đúng thứ tự thời gian."),
+              () => {
+                state.logs = proposed;
+                saveState();
+                showToast(t("Entry deleted & stock recalculated.", "Đã xóa và tính lại tồn kho."));
+                renderAll();
+              }
+            );
+          });
+        });
+      }
+
+      function openLogModal(logType, editingEntry, presetItemId) {
+        const now = new Date();
+        const todayISO = toISODate(now);
+        const yestISO = addDaysISO(todayISO, -1);
+        const monISO = getMondayOfCurrentWeekISO(todayISO);
+
+        const isEdit = !!editingEntry;
+        const initDate = isEdit ? editingEntry.date : todayISO;
+        const initTime = isEdit ? editingEntry.time : toTimeHM(now);
+        const initItemId = isEdit ? editingEntry.itemId : (presetItemId || (state.items[0] ? state.items[0].id : ""));
+        const initNote = isEdit ? (editingEntry.note || "") : "";
+
+        const titles = {
+          packet: isEdit ? t("Edit Packet Day", "Sửa ngày đóng túi") : t("Log Packet Day", "Ghi ngày đóng túi"),
+          purchase: isEdit ? t("Edit Purchase", "Sửa lượt mua / nhập") : t("Log Purchase / Restock", "Ghi mua / nhập kho"),
+          opening: isEdit ? t("Edit Opening Stock", "Sửa tồn đầu kỳ") : t("Log Opening Stock", "Ghi tồn đầu kỳ"),
+          adjust: isEdit ? t("Edit Stock Adjustment", "Sửa điều chỉnh tồn") : t("Adjust Remaining Stock", "Điều chỉnh tồn kho")
+        };
+
+        const itemOptions = state.items.map(it =>
+          `<option value="${it.id}" ${it.id === initItemId ? "selected" : ""}>${escHtml(it.name)}</option>`
+        ).join("");
+
+        let typeSpecificFields = "";
+        if (logType === "packet") {
+          const dPpd = Number(state.children.daughter.packetsPerDay) || 1;
+          const sPpd = Number(state.children.son.packetsPerDay) || 1;
+          const initPkts = isEdit ? editingEntry.packetsCount : (dPpd + sPpd);
+          const initChild = isEdit ? (editingEntry.childLabel || "") : t("Both kids", "Cả hai bé");
+          typeSpecificFields = `
+            <div class="field">
+              <label>${escHtml(t("Quick Preset", "Chọn nhanh"))}</label>
+              <div class="chips">
+                <button type="button" class="chip" data-pkt-preset="${dPpd}:${escHtml(state.children.daughter.name)}">${escHtml(state.children.daughter.name)} (${dPpd})</button>
+                <button type="button" class="chip" data-pkt-preset="${sPpd}:${escHtml(state.children.son.name)}">${escHtml(state.children.son.name)} (${sPpd})</button>
+                <button type="button" class="chip" data-pkt-preset="${dPpd + sPpd}:${escHtml(t("Both kids", "Cả hai bé"))}">${escHtml(t("Both", "Cả hai"))} (${dPpd + sPpd})</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fPktCount">${escHtml(t("Total Packets", "Tổng số túi"))}</label>
+                <input class="input mono-num" id="fPktCount" type="number" inputmode="numeric" min="1" step="1" value="${initPkts}" />
+              </div>
+              <div class="field">
+                <label for="fChildLabel">${escHtml(t("For (Label)", "Cho bé"))}</label>
+                <input class="input" id="fChildLabel" type="text" value="${escHtml(initChild)}" />
+              </div>
+            </div>
+          `;
+        } else if (logType === "purchase" || logType === "opening") {
+          const initPacks = isEdit && editingEntry.packs != null ? editingEntry.packs : (logType === "purchase" ? 1 : 0);
+          const initExtraU = isEdit && editingEntry.extraUnits != null ? editingEntry.extraUnits : 0;
+          typeSpecificFields = `
+            <div class="field">
+              <label for="fLogItem">${escHtml(t("Snack Item", "Món đồ ăn"))}</label>
+              <select class="input" id="fLogItem">${itemOptions}</select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fLogPacks">${escHtml(t("Whole Packs", "Số gói nguyên"))}</label>
+                <input class="input mono-num" id="fLogPacks" type="number" inputmode="numeric" min="0" step="1" value="${initPacks}" />
+              </div>
+              <div class="field">
+                <label for="fLogExtraUnits">${escHtml(t("+ Loose Units", "+ Số cái lẻ"))}</label>
+                <input class="input mono-num" id="fLogExtraUnits" type="number" inputmode="decimal" min="0" step="1" value="${initExtraU}" />
+              </div>
+            </div>
+          `;
+        } else if (logType === "adjust") {
+          const initMode = isEdit ? (editingEntry.adjustMode || "set") : "set";
+          const initVal = isEdit ? (initMode === "set" ? editingEntry.targetUnits : editingEntry.unitsDelta) : 0;
+          typeSpecificFields = `
+            <div class="field">
+              <label for="fLogItem">${escHtml(t("Snack Item", "Món đồ ăn"))}</label>
+              <select class="input" id="fLogItem">${itemOptions}</select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fAdjMode">${escHtml(t("Mode", "Kiểu điều chỉnh"))}</label>
+                <select class="input" id="fAdjMode">
+                  <option value="set" ${initMode === "set" ? "selected" : ""}>${escHtml(t("Set exact units", "Đặt đúng số cái còn"))}</option>
+                  <option value="delta" ${initMode === "delta" ? "selected" : ""}>${escHtml(t("Add / subtract (+/-)", "Cộng / trừ (+/-)"))}</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fAdjVal">${escHtml(t("Units", "Số cái"))}</label>
+                <input class="input mono-num" id="fAdjVal" type="number" inputmode="decimal" step="1" value="${initVal}" />
+              </div>
+            </div>
+          `;
+        }
+
+        openModal(titles[logType], `
+          <form id="logForm" novalidate>
+            <div class="field">
+              <label>${escHtml(t("Quick Date (backdate allowed)", "Chọn nhanh ngày (cho phép ghi lùi)"))}</label>
+              <div class="chips">
+                <button type="button" class="chip" data-quick-date="${todayISO}">${escHtml(t("Today", "Hôm nay"))}</button>
+                <button type="button" class="chip" data-quick-date="${yestISO}">${escHtml(t("Yesterday", "Hôm qua"))}</button>
+                <button type="button" class="chip" data-quick-date="${monISO}">${escHtml(t("Monday", "Thứ Hai"))}</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fLogDate">${escHtml(t("Date", "Ngày"))}</label>
+                <input class="input mono-num" id="fLogDate" type="date" value="${initDate}" />
+              </div>
+              <div class="field">
+                <label for="fLogTime">${escHtml(t("Time", "Giờ"))}</label>
+                <input class="input mono-num" id="fLogTime" type="time" value="${initTime}" />
+              </div>
+            </div>
+
+            ${typeSpecificFields}
+
+            <div class="field">
+              <label for="fLogNote">${escHtml(t("Note (optional)", "Ghi chú (không bắt buộc)"))}</label>
+              <input class="input" id="fLogNote" type="text" placeholder="${escHtml(t("Optional note...", "Ghi chú thêm..."))}" value="${escHtml(initNote)}" />
+            </div>
+
+            <div id="logValidationArea"></div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btnSaveLog">${escHtml(t("Save Entry", "Lưu nhật ký"))}</button>
+          </form>
+        `);
+
+        const fDate = document.getElementById("fLogDate");
+        const fTime = document.getElementById("fLogTime");
+        const valArea = document.getElementById("logValidationArea");
+
+        document.querySelectorAll("[data-quick-date]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            fDate.value = btn.dataset.quickDate;
+          });
+        });
+
+        document.querySelectorAll("[data-pkt-preset]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [cnt, lbl] = btn.dataset.pktPreset.split(":");
+            document.getElementById("fPktCount").value = cnt;
+            document.getElementById("fChildLabel").value = lbl;
+          });
+        });
+
+        document.getElementById("logForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          valArea.innerHTML = "";
+
+          if (!fDate.value) {
+            valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("Please choose a date.", "Vui lòng chọn ngày."))}</div>`;
+            return;
+          }
+
+          let newEntry = {
+            id: isEdit ? editingEntry.id : uid("log"),
+            type: logType,
+            date: fDate.value,
+            time: fTime.value || "08:00",
+            note: document.getElementById("fLogNote").value.trim(),
+            createdAt: isEdit ? editingEntry.createdAt : Date.now()
+          };
+
+          if (logType === "packet") {
+            const pkts = Number(document.getElementById("fPktCount").value);
+            if (isNaN(pkts) || pkts <= 0) {
+              valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("Packets must be greater than 0.", "Số túi phải lớn hơn 0."))}</div>`;
+              return;
+            }
+            const itemUnits = {};
+            for (const it of state.items) {
+              const ev = evaluateItem(it);
+              if (!ev.isExcluded && ev.unitsPerPacket > 0) {
+                itemUnits[it.id] = pkts * ev.unitsPerPacket;
+              }
+            }
+            newEntry.packetsCount = pkts;
+            newEntry.childLabel = document.getElementById("fChildLabel").value.trim();
+            newEntry.itemUnits = itemUnits;
+          } else if (logType === "purchase" || logType === "opening") {
+            const itemId = document.getElementById("fLogItem").value;
+            const it = state.items.find(x => x.id === itemId);
+            if (!it) {
+              valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("Please add a snack item first.", "Vui lòng thêm món ăn trước."))}</div>`;
+              return;
+            }
+            const packs = Number(document.getElementById("fLogPacks").value || 0);
+            const extraU = Number(document.getElementById("fLogExtraUnits").value || 0);
+            if (packs < 0 || extraU < 0) {
+              valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("Negative numbers are not allowed.", "Không chấp nhận số âm."))}</div>`;
+              return;
+            }
+            const upp = Number(it.unitsPerPack) || 0;
+            if (packs > 0 && upp <= 0) {
+              valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("This item has no valid units/pack yet. Edit the item first or enter loose units.", "Món này chưa có số cái/gói hợp lệ. Hãy sửa món trước hoặc nhập số cái lẻ."))}</div>`;
+              return;
+            }
+            const totalDelta = packs * upp + extraU;
+            if (totalDelta <= 0 && logType === "purchase") {
+              valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("Enter at least 1 pack or loose unit.", "Nhập ít nhất 1 gói hoặc 1 cái lẻ."))}</div>`;
+              return;
+            }
+            newEntry.itemId = itemId;
+            newEntry.itemName = it.name;
+            newEntry.packs = packs;
+            newEntry.extraUnits = extraU;
+            newEntry.unitsDelta = totalDelta;
+          } else if (logType === "adjust") {
+            const itemId = document.getElementById("fLogItem").value;
+            const it = state.items.find(x => x.id === itemId);
+            if (!it) return;
+            const mode = document.getElementById("fAdjMode").value;
+            const val = Number(document.getElementById("fAdjVal").value);
+            if (isNaN(val) || (mode === "set" && val < 0)) {
+              valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t("Remaining units cannot be negative.", "Số cái còn lại không thể âm."))}</div>`;
+              return;
+            }
+            newEntry.itemId = itemId;
+            newEntry.itemName = it.name;
+            newEntry.adjustMode = mode;
+            if (mode === "set") newEntry.targetUnits = val;
+            else newEntry.unitsDelta = val;
+          }
+
+          // Validate chronologically before saving!
+          const proposed = isEdit
+            ? state.logs.map(l => (l.id === editingEntry.id ? newEntry : l))
+            : state.logs.concat([newEntry]);
+
+          const check = recalculateLedger(state.items, proposed);
+          if (!check.ok) {
+            valArea.innerHTML = `<div class="notice notice-warn">${escHtml(t(check.reasonEn, check.reasonVi))}</div>`;
+            return;
+          }
+
+          state.logs = proposed;
+          saveState();
+          closeModal();
+          showToast(t("Log saved & stock updated.", "Đã lưu nhật ký và cập nhật tồn kho."));
+          renderAll();
+        });
+      }
+
+      /* =======================================================================
+         SCREEN 4: SHOPPING LIST BY DATE
+         ======================================================================= */
+      function renderShopScreen(ledger) {
+        const el = document.getElementById("screen-shop");
+        const todayISO = toISODate(new Date());
+        const targetISO = state.shop.targetDate || addDaysISO(todayISO, 7);
+
+        const est = estimatePacketsUntilDate(todayISO, targetISO);
+        const packetsNeeded = state.shop.customPackets !== null ? state.shop.customPackets : est.packets;
+        const plan = computeShoppingPlan(state.items, ledger.remainingToday, packetsNeeded);
+
+        const dailyPacketsBoth = Math.max(0.1, (Number(state.children.daughter.packetsPerDay) || 0) + (Number(state.children.son.packetsPerDay) || 0));
+
+        const rowsHtml = plan.rows.map(row => {
+          if (row.excluded) {
+            return `
+              <div class="card">
+                <div class="card-header" style="margin-bottom:0;">
+                  <div>
+                    <div class="card-title">${escHtml(row.item.name)}</div>
+                    <div class="small muted">${escHtml(t("Excluded (0 units/packet)", "Không tính vào túi (0 cái/túi)"))}</div>
+                  </div>
+                  <span class="badge badge-muted">0 ${escHtml(t("packs", "gói"))}</span>
+                </div>
+              </div>
+            `;
+          }
+          if (row.incomplete) {
+            return `
+              <div class="card" style="border-color:var(--warn-border);">
+                <div class="card-header" style="margin-bottom:0;">
+                  <div>
+                    <div class="card-title">${escHtml(row.item.name)}</div>
+                    <div class="small" style="color:var(--warn-text);">${escHtml(t("Incomplete item (check price or units/pack)", "Món chưa đủ thông tin (kiểm tra giá hoặc số cái/gói)"))}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const approxDays = Math.floor(row.stockLastsPackets / dailyPacketsBoth);
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${escHtml(row.item.name)}</h3>
+                  <div class="small muted mono-num">
+                    ${escHtml(t("At home:", "Đang có:"))} ${escHtml(fmtUnitsAsPacks(row.stockUnits, row.ev.unitsPerPack))}
+                    · ${escHtml(t(`lasts ~${row.stockLastsPackets} pkts (~${approxDays}d)`, `đủ ~${row.stockLastsPackets} túi (~${approxDays} ngày)`))}
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="mono-num" style="font-size:17px;font-weight:750;color:var(--primary);">
+                    ${row.wholePacksToBuy} ${escHtml(t("packs", "gói"))}
+                  </div>
+                  <div class="small mono-num" style="font-weight:650;">${fmtVND(row.buyCost)}</div>
+                </div>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-label">${escHtml(t("Needed until date", "Cần tới ngày mua"))}</div>
+                  <div class="mono-num" style="font-weight:700;">${row.unitsNeeded} ${escHtml(t("units", "cái"))}</div>
+                  <div class="small muted">${fmtVND(row.eatCost)}</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">${escHtml(t("Leftovers after", "Dư lại sau đó"))}</div>
+                  <div class="mono-num" style="font-weight:700;">${row.endingUnits} ${escHtml(t("units", "cái"))}</div>
+                  <div class="small muted">${fmtVND(row.leftoverValue)}</div>
+                </div>
+              </div>
+
+              ${row.wholePacksToBuy > 0 ? `
+                <button type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:10px;" data-buy-one="${row.item.id}:${row.wholePacksToBuy}">
+                  ✓ ${escHtml(t(`Bought ${row.wholePacksToBuy} pack(s)`, `Đã mua ${row.wholePacksToBuy} gói`))} (${fmtVND(row.buyCost)})
+                </button>
+              ` : `
+                <div class="notice notice-ok" style="margin-bottom:0;text-align:center;">
+                  ${escHtml(t("Enough stock at home until this date!", "Ở nhà đã đủ dùng tới ngày này!"))}
+                </div>
+              `}
+            </div>
+          `;
+        }).join("");
+
+        const anyToBuy = plan.rows.some(r => !r.excluded && !r.incomplete && r.wholePacksToBuy > 0);
+
+        el.innerHTML = `
+          <div class="screen-head">
+            <h1 class="screen-title"><span class="cute-touch">🛒</span> ${escHtml(t("Shopping List", "Danh sách đi chợ"))}</h1>
+          </div>
+
+          <!-- Next Shopping Date & Quick Chips -->
+          <div class="card">
+            <div class="field">
+              <label for="inpShopDate">${escHtml(t("Next Shopping Day", "Ngày đi chợ tiếp theo"))}</label>
+              <input class="input mono-num" id="inpShopDate" type="date" value="${targetISO}" />
+            </div>
+            <div class="chips" style="margin-bottom:10px;">
+              <button type="button" class="chip ${targetISO === addDaysISO(todayISO, 3) ? "active" : ""}" data-shop-days="3">${escHtml(t("3 days", "3 ngày"))}</button>
+              <button type="button" class="chip ${targetISO === addDaysISO(todayISO, 7) ? "active" : ""}" data-shop-days="7">${escHtml(t("1 week", "1 tuần"))}</button>
+              <button type="button" class="chip ${targetISO === addDaysISO(todayISO, 14) ? "active" : ""}" data-shop-days="14">${escHtml(t("2 weeks", "2 tuần"))}</button>
+            </div>
+            <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="small muted">${escHtml(t("Packets to cover", "Số túi cần đủ"))}</div>
+                <div style="font-weight:700;" class="mono-num">
+                  ${packetsNeeded} ${escHtml(t("packets", "túi"))}
+                  ${state.shop.customPackets === null
+                    ? `<span class="small muted">(${est.totalDays} ${escHtml(t("days", "ngày"))})</span>`
+                    : `<span class="badge badge-info">${escHtml(t("Custom", "Tự chỉnh"))}</span>`}
+                </div>
+              </div>
+              <div class="stepper">
+                <button type="button" id="btnShopPktMinus">−</button>
+                <input type="number" inputmode="numeric" min="0" id="inpShopPkts" value="${packetsNeeded}" />
+                <button type="button" id="btnShopPktPlus">+</button>
+              </div>
+            </div>
+            ${state.shop.customPackets !== null ? `
+              <button type="button" class="btn btn-ghost btn-sm" id="btnShopAutoReset" style="margin-top:4px;">
+                ↺ ${escHtml(t(`Use schedule estimate (${est.packets} pkts)`, `Dùng số ước tính theo lịch (${est.packets} túi)`))}
+              </button>
+            ` : ""}
+          </div>
+
+          <!-- Total Bill Card -->
+          <div class="card">
+            <div class="stats-grid three">
+              <div class="stat-box primary">
+                <div class="stat-label">${escHtml(t("Total Bill", "Tổng tiền mua"))}</div>
+                <div class="stat-value">${fmtVND(plan.totalBuyCost)}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">${escHtml(t("Kids Eat", "Giá trị ăn"))}</div>
+                <div class="stat-value">${fmtVND(plan.totalEatCost)}</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">${escHtml(t("Leftovers", "Giá trị dư"))}</div>
+                <div class="stat-value">${fmtVND(plan.totalLeftoverValue)}</div>
+              </div>
+            </div>
+            ${anyToBuy ? `
+              <button type="button" class="btn btn-accent btn-block" style="margin-top:12px;" id="btnBuyAll">
+                ✓ ${escHtml(t("Bought All Whole Packs", "Đã mua tất cả các gói"))} (${fmtVND(plan.totalBuyCost)})
+              </button>
+            ` : ""}
+          </div>
+
+          ${rowsHtml}
+        `;
+
+        document.getElementById("inpShopDate").addEventListener("change", (e) => {
+          if (!e.target.value) return;
+          state.shop.targetDate = e.target.value;
+          state.shop.customPackets = null;
+          saveState();
+          renderShopScreen(ledger);
+        });
+
+        el.querySelectorAll("[data-shop-days]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.shop.targetDate = addDaysISO(todayISO, Number(btn.dataset.shopDays));
+            state.shop.customPackets = null;
+            saveState();
+            renderShopScreen(ledger);
+          });
+        });
+
+        document.getElementById("btnShopPktMinus").addEventListener("click", () => {
+          state.shop.customPackets = Math.max(0, packetsNeeded - 1);
+          saveState();
+          renderShopScreen(ledger);
+        });
+        document.getElementById("btnShopPktPlus").addEventListener("click", () => {
+          state.shop.customPackets = packetsNeeded + 1;
+          saveState();
+          renderShopScreen(ledger);
+        });
+        document.getElementById("inpShopPkts").addEventListener("change", (e) => {
+          const v = Number(e.target.value);
+          if (isNaN(v) || v < 0) return;
+          state.shop.customPackets = Math.round(v);
+          saveState();
+          renderShopScreen(ledger);
+        });
+
+        const autoResetBtn = document.getElementById("btnShopAutoReset");
+        if (autoResetBtn) {
+          autoResetBtn.addEventListener("click", () => {
+            state.shop.customPackets = null;
+            saveState();
+            renderShopScreen(ledger);
+          });
+        }
+
+        function recordPurchase(itemId, packs) {
+          const it = state.items.find(x => x.id === itemId);
+          if (!it || packs <= 0) return;
+          const now = new Date();
+          state.logs.push({
+            id: uid("log"),
+            type: "purchase",
+            date: toISODate(now),
+            time: toTimeHM(now),
+            itemId: it.id,
+            itemName: it.name,
+            packs: packs,
+            extraUnits: 0,
+            unitsDelta: packs * Number(it.unitsPerPack),
+            note: t("From Shopping List", "Mua từ Danh sách đi chợ"),
+            createdAt: Date.now()
+          });
+        }
+
+        el.querySelectorAll("[data-buy-one]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [itemId, packsStr] = btn.dataset.buyOne.split(":");
+            recordPurchase(itemId, Number(packsStr));
+            saveState();
+            showToast(t("Added to stock & logged with current time!", "Đã cộng vào tồn kho và ghi nhật ký!"));
+            renderAll();
+          });
+        });
+
+        const buyAllBtn = document.getElementById("btnBuyAll");
+        if (buyAllBtn) {
+          buyAllBtn.addEventListener("click", () => {
+            let count = 0;
+            for (const row of plan.rows) {
+              if (!row.excluded && !row.incomplete && row.wholePacksToBuy > 0) {
+                recordPurchase(row.item.id, row.wholePacksToBuy);
+                count++;
+              }
+            }
+            if (count > 0) {
+              saveState();
+              showToast(t(`Logged ${count} purchase(s) into stock!`, `Đã ghi ${count} món vừa mua vào kho!`));
+              renderAll();
+            }
+          });
+        }
+      }
+
+      /* =======================================================================
+         SCREEN 5: SELF-TEST, JSON BACKUP/IMPORT, SETTINGS
+         ======================================================================= */
+      function renderMoreScreen() {
+        const el = document.getElementById("screen-more");
+        const st = runSelfTest();
+
+        const checksHtml = st.checks.map(c => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--border);">
+            <div style="font-size:13px;">${escHtml(c.label)}</div>
+            <span class="badge ${c.pass ? "badge-ok" : "badge-warn"} mono-num">
+              ${c.pass ? "✓ PASS" : "✕ " + c.actual}
+            </span>
+          </div>
+        `).join("");
+
+        el.innerHTML = `
+          <div class="screen-head">
+            <h1 class="screen-title"><span class="cute-touch">✨</span> ${escHtml(t("Backup & Self-Test", "Sao lưu & Kiểm tra"))}</h1>
+          </div>
+
+          <!-- Built-in Self-Test -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">${escHtml(t("Built-in Math Self-Test", "Tự kiểm tra công thức"))}</h2>
+                <div class="small muted">${escHtml(t("Cookies 48k/24×3, Jelly 35k/20×4, Wafers 54k/18×2 · 44 packets", "Bánh quy 48k/24×3, Thạch 35k/20×4, Bánh xốp 54k/18×2 · 44 túi"))}</div>
+              </div>
+              <span class="badge ${st.allPassed ? "badge-ok" : "badge-warn"}">
+                ${st.allPassed ? escHtml(t("All Passed", "Đạt hết")) : escHtml(t("Check Failed", "Có lỗi"))}
+              </span>
+            </div>
+            <div>${checksHtml}</div>
+            <button type="button" class="btn btn-secondary btn-sm btn-block" style="margin-top:10px;" id="btnRerunTest">
+              ${escHtml(t("Re-run Self-Test", "Chạy lại kiểm tra"))}
+            </button>
+          </div>
+
+          <!-- JSON Export / Import -->
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:6px;">${escHtml(t("Backup & Restore (JSON)", "Sao lưu & Khôi phục (JSON)"))}</h2>
+            <p class="muted" style="margin-top:0;">${escHtml(t(
+              "All data is saved offline on this iPhone. Export a JSON backup anytime to move devices or keep a safe copy.",
+              "Mọi dữ liệu được lưu offline trên iPhone này. Bạn có thể xuất file JSON bất cứ lúc nào để dự phòng."
+            ))}</p>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnExportFile">${escHtml(t("Download JSON", "Tải file JSON"))}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyJson">${escHtml(t("Copy JSON", "Sao chép JSON"))}</button>
+            </div>
+            <div class="divider"></div>
+            <div class="field">
+              <label for="inpImportFile">${escHtml(t("Import from JSON File", "Nhập từ file JSON"))}</label>
+              <input class="input" id="inpImportFile" type="file" accept=".json,application/json" />
+            </div>
+            <div class="field">
+              <label for="txtImportJson">${escHtml(t("Or Paste JSON Backup", "Hoặc dán nội dung JSON"))}</label>
+              <textarea class="input mono-num" id="txtImportJson" placeholder="{ ... }"></textarea>
+            </div>
+            <button type="button" class="btn btn-secondary btn-block" id="btnImportPaste">${escHtml(t("Restore Pasted JSON", "Khôi phục từ JSON đã dán"))}</button>
+          </div>
+
+          <!-- Language & Reset -->
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">${escHtml(t("Display Language", "Ngôn ngữ hiển thị"))}</h2>
+            <div class="chips" style="margin-bottom:14px;">
+              <button type="button" class="chip ${uiLang === "bi" ? "active" : ""}" data-set-lang="bi">English · Tiếng Việt</button>
+              <button type="button" class="chip ${uiLang === "vi" ? "active" : ""}" data-set-lang="vi">Tiếng Việt</button>
+              <button type="button" class="chip ${uiLang === "en" ? "active" : ""}" data-set-lang="en">English</button>
+            </div>
+            <div class="divider"></div>
+            <button type="button" class="btn btn-warn btn-block" id="btnResetDemo">
+              ${escHtml(t("Reset to 3 Preloaded Items & Clear Logs", "Đặt lại 3 món mặc định & Xóa nhật ký"))}
+            </button>
+          </div>
+        `;
+
+        document.getElementById("btnRerunTest").addEventListener("click", () => {
+          const res = runSelfTest();
+          showToast(res.allPassed ? t("Self-test passed 5/5!", "Kiểm tra đạt 5/5!") : t("Self-test found an issue.", "Phát hiện lỗi kiểm tra."), !res.allPassed);
+          renderMoreScreen();
+        });
+
+        document.getElementById("btnExportFile").addEventListener("click", () => {
+          const jsonStr = JSON.stringify(state, null, 2);
+          const blob = new Blob([jsonStr], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "snackpack-backup-" + toISODate(new Date()) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(t("JSON backup downloaded.", "Đã tải xuống bản sao lưu JSON."));
+        });
+
+        document.getElementById("btnCopyJson").addEventListener("click", () => {
+          const jsonStr = JSON.stringify(state, null, 2);
+          const ta = document.createElement("textarea");
+          ta.value = jsonStr;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast(t("JSON copied to clipboard!", "Đã sao chép JSON vào bộ nhớ tạm!"));
+          } catch (e) {
+            showToast(t("Copy failed. Please use Download JSON.", "Không sao chép được. Hãy dùng Tải file JSON."), true);
+          }
+          document.body.removeChild(ta);
+        });
+
+        function applyImportedJson(rawText) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (!parsed || !Array.isArray(parsed.items)) {
+              showToast(t("Invalid backup format (missing items).", "File sao lưu không hợp lệ."), true);
+              return;
+            }
+            const check = recalculateLedger(parsed.items, Array.isArray(parsed.logs) ? parsed.logs : []);
+            if (!check.ok) {
+              showToast(t(check.reasonEn, check.reasonVi), true);
+              return;
+            }
+            state = parsed;
+            uiLang = state.lang || uiLang;
+            saveState();
+            showToast(t("Backup restored successfully!", "Đã khôi phục dữ liệu thành công!"));
+            renderAll();
+          } catch (e) {
+            showToast(t("Could not parse JSON. Please check the text.", "Không đọc được JSON. Vui lòng kiểm tra lại."), true);
+          }
+        }
+
+        document.getElementById("inpImportFile").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => applyImportedJson(String(reader.result || ""));
+          reader.readAsText(file);
+        });
+
+        document.getElementById("btnImportPaste").addEventListener("click", () => {
+          const raw = document.getElementById("txtImportJson").value.trim();
+          if (!raw) {
+            showToast(t("Paste your JSON backup first.", "Hãy dán nội dung JSON trước."), true);
+            return;
+          }
+          applyImportedJson(raw);
+        });
+
+        el.querySelectorAll("[data-set-lang]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            uiLang = btn.dataset.setLang;
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById("btnResetDemo").addEventListener("click", () => {
+          openConfirmModal(
+            t("Reset App Data?", "Đặt lại dữ liệu?"),
+            t("This restores Cookies, Jelly, and Wafers and clears all logs. Consider downloading a JSON backup first.", "Thao tác này sẽ khôi phục 3 món mặc định và xóa toàn bộ nhật ký. Bạn nên tải bản sao lưu JSON trước."),
+            () => {
+              state = createDefaultState();
+              state.lang = uiLang;
+              saveDraft(DRAFT_ITEM_KEY, null);
+              saveDraft(DRAFT_LOG_KEY, null);
+              saveState();
+              showToast(t("Reset complete.", "Đã đặt lại dữ liệu mặc định."));
+              renderAll();
+            }
+          );
+        });
+      }
+
+      /* =======================================================================
+         CUSTOM CONFIRM MODAL (NEVER USES alert() OR confirm())
+         ======================================================================= */
+      function openConfirmModal(title, message, onConfirm) {
+        openModal(title, `
+          <p style="margin-top:0;">${escHtml(message)}</p>
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn btn-secondary" style="flex:1;" id="btnConfCancel">${escHtml(t("Cancel", "Hủy"))}</button>
+            <button type="button" class="btn btn-warn" style="flex:1;" id="btnConfOk">${escHtml(t("Confirm", "Xác nhận"))}</button>
+          </div>
+        `);
+        document.getElementById("btnConfCancel").addEventListener("click", closeModal);
+        document.getElementById("btnConfOk").addEventListener("click", () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      /* =======================================================================
+         MASTER RENDER & LIVE CLOCK
+         ======================================================================= */
+      function renderAll() {
+        renderHeaderAndTabs();
+        const ledger = recalculateLedger(state.items, state.logs);
+        const safeLedger = ledger.ok ? ledger : {
+          sorted: [],
+          currentStock: {},
+          remainingToday: {},
+          entrySnapshots: {},
+          endOfDayBalances: {}
+        };
+
+        if (activeTab === "packets") renderPacketsScreen(safeLedger);
+        else if (activeTab === "weeks") renderWeeksScreen();
+        else if (activeTab === "log") renderLogScreen(safeLedger);
+        else if (activeTab === "shop") renderShopScreen(safeLedger);
+        else if (activeTab === "more") renderMoreScreen();
+      }
+
+      // Live clock update every 30 seconds
+      setInterval(() => {
+        const headerNow = document.getElementById("headerNow");
+        if (headerNow) headerNow.textContent = formatTodayBanner(new Date());
+      }, 30000);
+
+      // Boot app
+      window.addEventListener("load", () => {
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
